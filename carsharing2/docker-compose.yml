@@ -1,0 +1,38 @@
+services:
+  postgres:
+    image: postgres:15
+    environment:
+      POSTGRES_DB: Go
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: 277353
+    ports:
+      - "5433:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  auth:
+    build: ./services/auth
+    ports: [ "8001:8001" ]
+    depends_on: [ postgres ]
+
+  cars:
+    build: ./services/cars
+    ports: [ "8002:8002" ]
+    depends_on: [ postgres ]
+
+  orders:
+    build: ./services/orders
+    ports: [ "8003:8003" ]
+    depends_on: [ postgres ]
+
+  notify:
+    build: ./services/notify
+    ports: [ "8004:8004" ]
+
+  gateway:
+    build: ./services/gateway
+    ports: [ "8080:8080" ]
+    depends_on: [ auth, cars, orders ]
+
+volumes:
+  postgres_data:
